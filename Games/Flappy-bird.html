@@ -15,6 +15,10 @@ h1{font-size:17px;font-weight:700;letter-spacing:.02em;margin:0}
 .game-shell{position:relative;width:100%;border:4px solid #25292b;background:#70c5ce;box-shadow:0 12px 35px #0005}
 canvas{display:block;width:100%;height:auto;image-rendering:pixelated;touch-action:manipulation;cursor:pointer}
 .hint{color:#aaa;font-size:12px;line-height:1.5;margin:12px 0 0}
+
+/* Responsive + touch-friendly layout */
+html{min-width:320px;-webkit-text-size-adjust:100%;text-size-adjust:100%}body{padding:clamp(10px,3vw,24px);padding-bottom:max(14px,env(safe-area-inset-bottom))}button,a,input,select,textarea{touch-action:manipulation}button{min-height:40px}canvas{max-width:100%;height:auto;touch-action:none}img,svg{max-width:100%}@media(max-width:600px){body{min-height:100svh;padding:12px}.wrap,.shell,.container,.game-wrap{width:100%;max-width:100%}.wrap{padding:clamp(12px,4vw,22px)}.top{gap:10px;flex-wrap:wrap}.top h1,h1{font-size:clamp(21px,7vw,34px)}.scores{gap:5px}.board,.grid{max-width:100%}.cell{min-width:0}.panel{padding:12px;min-height:0}.canvas,.canvaswrap{width:100%;max-width:100%}.game,.game-card{min-width:0}.actions,.row,.field{gap:8px;flex-wrap:wrap}button,.btn,.action{min-height:44px}.kbd button{width:clamp(29px,8vw,38px);height:44px}.cards{grid-template-columns:repeat(4,minmax(0,1fr));width:100%}.captcha{width:min(100%,330px)}.pencil{right:4px;transform:rotate(9deg) scale(.8);transform-origin:top right}}
+@media(max-width:380px){.scores{width:100%;justify-content:flex-start}.title h1{font-size:26px}.board{gap:0}.cell{font-size:clamp(44px,15vw,62px)}}
 </style>
 </head>
 <body>
