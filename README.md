@@ -1,6 +1,6 @@
 # PixelDeck Arcade
 
-A collection of 31 browser games. No downloads or build step required — open the site and play.
+A collection of 33 browser games. No downloads or build step required — open the site and play.
 
 ## Game library
 
@@ -35,6 +35,8 @@ A collection of 31 browser games. No downloads or build step required — open t
 29. Password Game
 30. Pac-Man
 31. Chess
+32. Checkers
+33. Reversi
 
 ## Play
 
@@ -44,6 +46,6 @@ Visit the GitHub Pages site: https://niklas-h1y.github.io/pixeldeck-arcade/
 
 The project is a static website. There are no dependencies or build tools. Open `index.html` in a browser, or enable GitHub Pages for the repository.
 
-Chess is a standalone local two-player game with legal move validation, castling, en passant, promotion, checkmate and move history.
+Chess is a standalone local two-player game with legal move validation, castling, en passant, promotion, checkmate and move history. Checkers includes mandatory captures, multi-jumps and kings; Reversi includes legal move detection, automatic passes and scoring.
 
 Game-specific styles are used throughout the library. Tic Tac Toe and Ultimate Tic Tac Toe use a paper-and-pencil visual theme, while arcade games retain their own retro-inspired presentation.
