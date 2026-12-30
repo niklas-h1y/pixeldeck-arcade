@@ -27,7 +27,7 @@ body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0,#3037
 const $=id=>document.getElementById(id),boardEl=$('board'),historyEl=$('history');
 const glyph={K:'♔',Q:'♕',R:'♖',B:'♗',N:'♘',P:'♙',k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟'};
 const initial=()=>({b:['r','n','b','q','k','b','n','r',...'pppppppp',...Array(32).fill(''),...'PPPPPPPP','R','N','B','Q','K','B','N','R'],turn:'w',castle:{K:true,Q:true,k:true,q:true},ep:-1,half:0,full:1});
-let state=initial(),selected=-1,legal=[],lastMove=null,flipped=false,history=[],capturedW=[],capturedB=[],pending=null;
+let state=initial(),selected=-1,legal=[],lastMove=null,flipped=false,history=[],capturedW=[],capturedB=[],pending=null,repetition={};
 const side=p=>p&& (p===p.toUpperCase()?'w':'b'),inside=(r,c)=>r>=0&&r<8&&c>=0&&c<8,idx=(r,c)=>r*8+c,rc=i=>[Math.floor(i/8),i%8],name=s=>s==='w'?'White':'Black';
 function attacked(s,target,by){
  const [r,c]=rc(target),b=s.b;
@@ -82,7 +82,7 @@ function legalFrom(s,from){const color=side(s.b[from]);return pseudo(s,from).fil
 function allLegal(s){const out=[];for(let i=0;i<64;i++)if(side(s.b[i])===s.turn)out.push(...legalFrom(s,i));return out}
 function squareName(i){const [r,c]=rc(i);return 'abcdefgh'[c]+(8-r)}
 function moveText(s,m){const p=s.b[m.from],captured=s.b[m.to]||m.ep,letter=p.toLowerCase()==='p'?'':p.toUpperCase();let txt=letter+(captured?'x':'')+squareName(m.to);if(m.castle)txt=m.castle==='K'?'O-O':'O-O-O';if(m.promotion)txt+='='+m.promotion.toUpperCase();const n=apply(s,m),moves=allLegal(n);if(inCheck(n,n.turn))txt+=moves.length?' +':' #';return txt}
-function statusText(){const moves=allLegal(state),check=inCheck(state,state.turn);if(!moves.length)return check?name(state.turn)+' is checkmated. '+name(state.turn==='w'?'b':'w')+' wins!':'Stalemate — the game is a draw.';if(state.half>=100)return 'Draw by the fifty-move rule.';return name(state.turn)+' to move.'+(check?' Check!':' Select a piece to see its legal moves.')}
+function positionKey(s){return s.b.join('')+'|'+s.turn+'|'+Object.keys(s.castle).filter(k=>s.castle[k]).join('')+'|'+s.ep}function insufficient(){const extra=[];for(let i=0;i<64;i++){const p=state.b[i];if(p&&p.toLowerCase()!=='k')extra.push({p:p.toLowerCase(),sq:i})}if(!extra.length)return true;if(extra.length===1)return extra[0].p==='b'||extra[0].p==='n';if(extra.every(x=>x.p==='b')){const colors=extra.map(x=>{const [r,c]=rc(x.sq);return (r+c)%2});return colors.every(v=>v===colors[0])}return false}function statusText(){const moves=allLegal(state),check=inCheck(state,state.turn);if(!moves.length)return check?name(state.turn)+' is checkmated. '+name(state.turn==='w'?'b':'w')+' wins!':'Stalemate — the game is a draw.';if(state.half>=100)return 'Draw by the fifty-move rule.';if((repetition[positionKey(state)]||0)>=3)return 'Draw by threefold repetition.';if(insufficient())return 'Draw by insufficient material.';return name(state.turn)+' to move.'+(check?' Check!':' Select a piece to see its legal moves.')}
 function render(){
  boardEl.innerHTML='';const checkKing=inCheck(state,state.turn)?kingAt(state,state.turn):-1;
  for(let v=0;v<64;v++){const actual=flipped?63-v:v,[r,c]=rc(actual),p=state.b[actual],btn=document.createElement('button');btn.type='button';btn.className='square '+((r+c)%2?'dark':'light');if(actual===selected)btn.classList.add('selected');if(lastMove&&(actual===lastMove.from||actual===lastMove.to))btn.classList.add('last');if(actual===checkKing)btn.classList.add('check');btn.setAttribute('role','gridcell');btn.setAttribute('aria-label',squareName(actual)+(p?', '+(side(p)==='w'?'white ':'black ')+p.toLowerCase():' empty'));btn.setAttribute('aria-selected',String(actual===selected));
@@ -95,15 +95,15 @@ function render(){
  $('capturedWhite').textContent=capturedW.map(p=>glyph[p]).join(' ');$('capturedBlack').textContent=capturedB.map(p=>glyph[p]).join(' ');
  if(history.length){historyEl.innerHTML='';for(let i=0;i<history.length;i+=2){const row=document.createElement('div');row.className='history-row';const n=document.createElement('span'),w=document.createElement('span'),b=document.createElement('span');n.textContent=i/2+1+'.';w.textContent=history[i]?.text||'';b.textContent=history[i+1]?.text||'';row.append(n,w,b);historyEl.append(row)}historyEl.scrollTop=historyEl.scrollHeight}else historyEl.innerHTML='<p class="help">Moves will appear here.</p>';
 }
-function clickSquare(i){if(pending||state.half>=100||!allLegal(state).length)return;const p=state.b[i];if(selected>=0){const candidates=legal.filter(m=>m.to===i);if(candidates.length){if(candidates.some(m=>m.promotion)){pending=candidates;showPromotion();return}play(candidates[0]);return}}
+function clickSquare(i){if(pending||state.half>=100||(repetition[positionKey(state)]||0)>=3||insufficient()||!allLegal(state).length)return;const p=state.b[i];if(selected>=0){const candidates=legal.filter(m=>m.to===i);if(candidates.length){if(candidates.some(m=>m.promotion)){pending=candidates;showPromotion();return}play(candidates[0]);return}}
  if(p&&side(p)===state.turn){selected=i;legal=legalFrom(state,i)}else{selected=-1;legal=[]}render()}
-function play(m){const moving=state.b[m.from],taken=state.b[m.to]||(m.ep?state.b[m.to+(side(moving)==='w'?8:-8)]:'');const text=moveText(state,m);history.push({state:clone(state),lastMove:lastMove,text,capturedW:capturedW.slice(),capturedB:capturedB.slice()});if(taken){if(side(moving)==='w')capturedW.push(taken);else capturedB.push(taken)}state=apply(state,m);lastMove={from:m.from,to:m.to};selected=-1;legal=[];pending=null;$('promotion').classList.remove('open');render()}
+function play(m){const moving=state.b[m.from],taken=state.b[m.to]||(m.ep?state.b[m.to+(side(moving)==='w'?8:-8)]:'');const text=moveText(state,m);history.push({state:clone(state),lastMove:lastMove,text,capturedW:capturedW.slice(),capturedB:capturedB.slice(),repetition:{...repetition}});if(taken){if(side(moving)==='w')capturedW.push(taken);else capturedB.push(taken)}state=apply(state,m);const key=positionKey(state);repetition[key]=(repetition[key]||0)+1;lastMove={from:m.from,to:m.to};selected=-1;legal=[];pending=null;$('promotion').classList.remove('open');render()}
 function clone(s){return {b:s.b.slice(),turn:s.turn,castle:{...s.castle},ep:s.ep,half:s.half,full:s.full}}
 function showPromotion(){const color=state.turn,choices=$('promoChoices');choices.innerHTML='';for(const t of ['q','r','b','n']){const b=document.createElement('button');b.type='button';b.textContent=glyph[color==='w'?t.toUpperCase():t];b.setAttribute('aria-label',({q:'Queen',r:'Rook',b:'Bishop',n:'Knight'})[t]);b.addEventListener('click',()=>{const m=pending.find(x=>x.promotion===t);play(m)});choices.append(b)}$('promotion').classList.add('open')}
-$('undo').addEventListener('click',()=>{if(!history.length)return;const h=history.pop();state=h.state;lastMove=h.lastMove;capturedW=h.capturedW;capturedB=h.capturedB;selected=-1;legal=[];render()});
-$('restart').addEventListener('click',()=>{state=initial();selected=-1;legal=[];lastMove=null;history=[];capturedW=[];capturedB=[];pending=null;$('promotion').classList.remove('open');render()});
+$('undo').addEventListener('click',()=>{if(!history.length)return;const h=history.pop();state=h.state;lastMove=h.lastMove;capturedW=h.capturedW;capturedB=h.capturedB;repetition=h.repetition;selected=-1;legal=[];render()});
+$('restart').addEventListener('click',()=>{state=initial();selected=-1;legal=[];lastMove=null;history=[];repetition={};repetition[positionKey(state)]=1;capturedW=[];capturedB=[];pending=null;$('promotion').classList.remove('open');render()});
 $('flip').addEventListener('click',()=>{flipped=!flipped;render()});
-render();
+repetition[positionKey(state)]=1;render();
 })();
 </script>
 <style>
