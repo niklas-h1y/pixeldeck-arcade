@@ -1,0 +1,14 @@
+name: Game registry sync
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'Games/**/*.html'
+      - 'Games/*.html'
+      - 'data/games.json'
+  workflow_dispatch:
+jobs:
+  sync:
+    uses: ./.github/workflows/_game-pipeline.yml
+    with:
+      game_file: 'Games/Arcade.html'
