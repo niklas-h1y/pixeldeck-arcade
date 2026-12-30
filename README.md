@@ -37,6 +37,52 @@ A collection of 33 browser games. No downloads or build step required — open t
 31. Chess
 32. Checkers
 33. Reversi
+- [ ] Frogger
+- [ ] Breakout / Arkanoid
+- [ ] Missile Command
+- [ ] Galaga
+- [ ] Doodle Jump
+- [ ] Crossy Road
+- [ ] Fruit Ninja
+- [ ] Tower Stack (Block Stacking)
+- [ ] Helicopter Game
+- [ ] Solitaire (Klondike)
+- [ ] Blackjack
+- [ ] Yatzy / Yahtzee
+- [ ] Mastermind (Codebreaker)
+- [ ] Lights Out
+- [ ] Nonogram (Picross)
+- [ ] Maze Generator & Escape
+- [ ] Stroop Color Test
+- [ ] Number Memory Test (Chimp Test)
+- [ ] Dodge the Falling Blocks
+- [ ] Rhythm Tapper
+- [ ] Geometry Dash (Mini Rhythm Jumper)
+- [ ] Jetpack Joyride (Endless Cave Flyer)
+- [ ] Subway Surfers (3-Lane Endless Runner)
+- [ ] Temple Run (Endless Path Dodger)
+- [ ] Duck Hunt
+- [ ] Bomberman
+- [ ] Dig Dug
+- [ ] Centipede
+- [ ] Donkey Kong (Classic Barrel Climber)
+- [ ] Lunar Lander
+- [ ] Tank Wars (Artillery Duel)
+- [ ] Air Hockey
+- [ ] Mini Golf
+- [ ] Bowling
+- [ ] Penalty Kick Shootout
+- [ ] Basketball Free Throw
+- [ ] Uno (Card Game)
+- [ ] Crazy Eights
+- [ ] War (Card Game)
+- [ ] Mahjong Solitaire
+- [ ] Peg Solitaire
+- [ ] Tower of Hanoi
+- [ ] Pipe Mania (Water Flow Puzzle)
+- [ ] Boggle (Word Grid Finder)
+- [ ] Trivia Quiz
+
 
 ## Play
 
