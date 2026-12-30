@@ -29,8 +29,8 @@ const lines=[
  '## Adding a game',
  '',
  '1. Add its metadata to `data/games.json` (include its name, category, description, art style, and route).',
- '2. Add the game page or Arcade route, then add a small workflow under `.github/workflows/` that calls `_game-pipeline.yml`.',
- '3. The workflow validates the page and regenerates this README; the homepage reads the registry automatically.',
+ '2. Add the game page or Arcade route and commit it to `main`.',
+ '3. The registry workflow validates the route and regenerates this README; the homepage reads the registry automatically.',
  ''
 ];
 fs.writeFileSync('README.md',lines.join('\n'));
