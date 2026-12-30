@@ -5,4 +5,62 @@
 html{min-width:320px;-webkit-text-size-adjust:100%;text-size-adjust:100%}body{padding:clamp(10px,3vw,24px);padding-bottom:max(14px,env(safe-area-inset-bottom))}button,a,input,select,textarea{touch-action:manipulation}button{min-height:40px}canvas{max-width:100%;height:auto;touch-action:none}img,svg{max-width:100%}@media(max-width:600px){body{min-height:100svh;padding:12px}.wrap,.shell,.container,.game-wrap{width:100%;max-width:100%}.wrap{padding:clamp(12px,4vw,22px)}.top{gap:10px;flex-wrap:wrap}.top h1,h1{font-size:clamp(21px,7vw,34px)}.scores{gap:5px}.board,.grid{max-width:100%}.cell{min-width:0}.panel{padding:12px;min-height:0}.canvas,.canvaswrap{width:100%;max-width:100%}.game,.game-card{min-width:0}.actions,.row,.field{gap:8px;flex-wrap:wrap}button,.btn,.action{min-height:44px}.kbd button{width:clamp(29px,8vw,38px);height:44px}.cards{grid-template-columns:repeat(4,minmax(0,1fr));width:100%}.captcha{width:min(100%,330px)}.pencil{right:4px;transform:rotate(9deg) scale(.8);transform-origin:top right}}
 @media(max-width:380px){.scores{width:100%;justify-content:flex-start}.title h1{font-size:26px}.board{gap:0}.cell{font-size:clamp(44px,15vw,62px)}}
 </style></head><body><main class="wrap"><div class="top"><a href="../index.html">← Back to the games</a><span>NOTEBOOK · PAGE 03</span></div><header class="title"><h1>Tic Tac Toe</h1><p>The classic paper-and-pencil game.</p></header><p class="status" id="status">X's turn — make your mark</p><div class="board" id="board" aria-label="Tic Tac Toe paper game"></div><div class="actions"><button class="btn" id="reset">↻ &nbsp; Start a new game</button></div><p class="note">Two players · One pencil · One sheet of paper</p><span class="scribble">your turn :)</span><span class="pencil" aria-hidden="true"></span></main>
-<script>const board=document.querySelector('#board'),status=document.querySelector('#status'),reset=document.querySelector('#reset');let cells=Array(9).fill(''),turn='X',done=false;const wins=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];function render(){board.innerHTML='';cells.forEach((v,i)=>{const b=document.createElement('button');b.className='cell'+(v==='O'?' o':'');b.textContent=v;b.disabled=!!v||done;b.setAttribute('aria-label','Cell '+(i+1)+' '+(v||'empty'));b.addEventListener('click',()=>move(i));board.append(b)});const winner=wins.find(line=>line.every(i=>cells[i]===line[0]&&cells[i]));status.textContent=winner?winner[0]+' wins — nicely played!':cells.every(Boolean)?"A draw. Rematch?":turn+"'s turn — make your mark"}function move(i){if(done||cells[i])return;cells[i]=turn;if(wins.some(line=>line.every(j=>cells[j]===turn))||cells.every(Boolean))done=true;else turn=turn==='X'?'O':'X';render()}function fresh(){cells=Array(9).fill('');turn='X';done=false;render()}reset.addEventListener('click',fresh);fresh();</script></body></html>
+<script>const board=document.querySelector('#board'),status=document.querySelector('#status'),reset=document.querySelector('#reset');let cells=Array(9).fill(''),turn='X',done=false;const wins=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];function render(){board.innerHTML='';cells.forEach((v,i)=>{const b=document.createElement('button');b.className='cell'+(v==='O'?' o':'');b.textContent=v;b.disabled=!!v||done;b.setAttribute('aria-label','Cell '+(i+1)+' '+(v||'empty'));b.addEventListener('click',()=>move(i));board.append(b)});const winner=wins.find(line=>line.every(i=>cells[i]===line[0]&&cells[i]));status.textContent=winner?winner[0]+' wins — nicely played!':cells.every(Boolean)?"A draw. Rematch?":turn+"'s turn — make your mark"}function move(i){if(done||cells[i])return;cells[i]=turn;if(wins.some(line=>line.every(j=>cells[j]===turn))||cells.every(Boolean))done=true;else turn=turn==='X'?'O':'X';render()}function fresh(){cells=Array(9).fill('');turn='X';done=false;render()}reset.addEventListener('click',fresh);fresh();</script>
+<style>
+#pd-sound-toggle{position:fixed;right:14px;bottom:14px;z-index:9999;border:1px solid #777;background:#202020;color:#f2f0e8;border-radius:999px;padding:10px 13px;font:600 12px/1.2 system-ui,Arial;box-shadow:0 3px 12px #0005;cursor:pointer;min-height:40px}
+#pd-sound-toggle:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+</style>
+<script>
+(()=> {
+  const KEY='pixeldeck-sound-enabled';
+  let enabled=true;
+  try { enabled=localStorage.getItem(KEY)!=='off'; } catch(e) {}
+  let ctx=null, lastTone=0;
+  const toggle=document.createElement('button');
+  toggle.id='pd-sound-toggle';toggle.type='button';toggle.setAttribute('aria-pressed',String(enabled));
+  const paint=()=>{toggle.textContent=enabled?'♫ Sound on':'♫ Sound off';toggle.setAttribute('aria-pressed',String(enabled));toggle.setAttribute('aria-label',enabled?'Mute game sounds':'Enable game sounds');};
+  paint();document.body.appendChild(toggle);
+  function audio(){
+    const C=window.AudioContext||window.webkitAudioContext;
+    if(!C)return null;
+    if(!ctx)ctx=new C();
+    if(ctx.state==='suspended')ctx.resume().catch(()=>{});
+    return ctx;
+  }
+  function tone(freq=440,duration=.075,wave='sine',volume=.035,slide=0){
+    if(!enabled)return;
+    const c=audio();if(!c)return;
+    const now=c.currentTime,osc=c.createOscillator(),gain=c.createGain();
+    osc.type=wave;osc.frequency.setValueAtTime(freq,now);
+    if(slide)osc.frequency.exponentialRampToValueAtTime(Math.max(35,freq+slide),now+duration);
+    gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(volume,now+.008);
+    gain.gain.exponentialRampToValueAtTime(.0001,now+duration);
+    osc.connect(gain);gain.connect(c.destination);osc.start(now);osc.stop(now+duration+.015);
+  }
+  toggle.addEventListener('click',()=>{
+    enabled=!enabled;try{localStorage.setItem(KEY,enabled?'on':'off');}catch(e){}
+    paint();if(enabled)tone(660,.1,'sine',.04,220);
+  });
+  document.addEventListener('pointerdown',e=>{
+    if(e.target===toggle||toggle.contains(e.target))return;
+    const target=e.target.closest('button,a,[role="button"],canvas,input,select');
+    if(!target)return;
+    const now=performance.now();if(now-lastTone<45)return;lastTone=now;
+    if(target.tagName==='CANVAS')tone(520,.065,'triangle',.028,-100);
+    else if(target.matches('button,[role="button"]'))tone(390,.055,'square',.018,110);
+    else tone(560,.045,'sine',.018,80);
+  },{passive:true});
+  document.addEventListener('keydown',e=>{
+    if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||e.target.matches('input,textarea,select'))return;
+    if(!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' ','Enter','w','a','s','d','W','A','S','D'].includes(e.key))return;
+    const now=performance.now();if(now-lastTone<65)return;lastTone=now;
+    const f=({ArrowUp:660,ArrowDown:330,ArrowLeft:440,ArrowRight:550,' ':740,Enter:620,w:660,W:660,a:440,A:440,s:330,S:330,d:550,D:550})[e.key]||500;
+    tone(f,.045,'square',.012,-45);
+  },{passive:true});
+  window.PixelDeckAudio={play:(kind='tap')=>{
+    const presets={tap:[520,.06,'triangle',.025,-80],move:[360,.045,'square',.014,60],collect:[880,.12,'sine',.035,440],hit:[150,.14,'sawtooth',.035,-75],win:[660,.22,'sine',.035,330],lose:[220,.24,'triangle',.03,-130]};
+    const p=presets[kind]||presets.tap;tone(...p);
+  }};
+})();
+</script>
+</body></html>
