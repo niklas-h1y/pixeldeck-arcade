@@ -12,4 +12,62 @@ function slide(line){let vals=line.filter(Boolean),out=[];for(let i=0;i<vals.len
 function move(dir){if(over)return;let old=a.slice(),next=Array(16).fill(0);for(let n=0;n<4;n++){let ids=[];for(let j=0;j<4;j++)ids.push(dir==='left'?n*4+j:dir==='right'?n*4+3-j:dir==='up'?j*4+n:(3-j)*4+n);let vals=slide(ids.map(i=>a[i]));ids.forEach((id,j)=>next[id]=vals[j])}a=next;if(a.some((v,i)=>v!==old[i])){spawn();if(score>best){best=score;try{localStorage.best2048=best}catch(e){}}if(!canMove())over=true;render();if(over)setTimeout(()=>alert('No more moves — start a new game!'),80)}}
 function canMove(){if(a.includes(0))return true;for(let y=0;y<4;y++)for(let x=0;x<4;x++){let i=y*4+x;if(x<3&&a[i]===a[i+1]||y<3&&a[i]===a[i+4])return true}return false}
 document.addEventListener('keydown',e=>{let m={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down'};if(m[e.key]){e.preventDefault();move(m[e.key])}});let sx=0,sy=0;el.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});el.addEventListener('touchend',e=>{let dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.max(Math.abs(dx),Math.abs(dy))>25)move(Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up'))},{passive:true});document.querySelector('#new').onclick=reset;reset()})();
-</script></body></html>
+</script>
+<style>
+#pd-sound-toggle{position:fixed;right:14px;bottom:14px;z-index:9999;border:1px solid #777;background:#202020;color:#f2f0e8;border-radius:999px;padding:10px 13px;font:600 12px/1.2 system-ui,Arial;box-shadow:0 3px 12px #0005;cursor:pointer;min-height:40px}
+#pd-sound-toggle:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+</style>
+<script>
+(()=> {
+  const KEY='pixeldeck-sound-enabled';
+  let enabled=true;
+  try { enabled=localStorage.getItem(KEY)!=='off'; } catch(e) {}
+  let ctx=null, lastTone=0;
+  const toggle=document.createElement('button');
+  toggle.id='pd-sound-toggle';toggle.type='button';toggle.setAttribute('aria-pressed',String(enabled));
+  const paint=()=>{toggle.textContent=enabled?'♫ Sound on':'♫ Sound off';toggle.setAttribute('aria-pressed',String(enabled));toggle.setAttribute('aria-label',enabled?'Mute game sounds':'Enable game sounds');};
+  paint();document.body.appendChild(toggle);
+  function audio(){
+    const C=window.AudioContext||window.webkitAudioContext;
+    if(!C)return null;
+    if(!ctx)ctx=new C();
+    if(ctx.state==='suspended')ctx.resume().catch(()=>{});
+    return ctx;
+  }
+  function tone(freq=440,duration=.075,wave='sine',volume=.035,slide=0){
+    if(!enabled)return;
+    const c=audio();if(!c)return;
+    const now=c.currentTime,osc=c.createOscillator(),gain=c.createGain();
+    osc.type=wave;osc.frequency.setValueAtTime(freq,now);
+    if(slide)osc.frequency.exponentialRampToValueAtTime(Math.max(35,freq+slide),now+duration);
+    gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(volume,now+.008);
+    gain.gain.exponentialRampToValueAtTime(.0001,now+duration);
+    osc.connect(gain);gain.connect(c.destination);osc.start(now);osc.stop(now+duration+.015);
+  }
+  toggle.addEventListener('click',()=>{
+    enabled=!enabled;try{localStorage.setItem(KEY,enabled?'on':'off');}catch(e){}
+    paint();if(enabled)tone(660,.1,'sine',.04,220);
+  });
+  document.addEventListener('pointerdown',e=>{
+    if(e.target===toggle||toggle.contains(e.target))return;
+    const target=e.target.closest('button,a,[role="button"],canvas,input,select');
+    if(!target)return;
+    const now=performance.now();if(now-lastTone<45)return;lastTone=now;
+    if(target.tagName==='CANVAS')tone(520,.065,'triangle',.028,-100);
+    else if(target.matches('button,[role="button"]'))tone(390,.055,'square',.018,110);
+    else tone(560,.045,'sine',.018,80);
+  },{passive:true});
+  document.addEventListener('keydown',e=>{
+    if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||e.target.matches('input,textarea,select'))return;
+    if(!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' ','Enter','w','a','s','d','W','A','S','D'].includes(e.key))return;
+    const now=performance.now();if(now-lastTone<65)return;lastTone=now;
+    const f=({ArrowUp:660,ArrowDown:330,ArrowLeft:440,ArrowRight:550,' ':740,Enter:620,w:660,W:660,a:440,A:440,s:330,S:330,d:550,D:550})[e.key]||500;
+    tone(f,.045,'square',.012,-45);
+  },{passive:true});
+  window.PixelDeckAudio={play:(kind='tap')=>{
+    const presets={tap:[520,.06,'triangle',.025,-80],move:[360,.045,'square',.014,60],collect:[880,.12,'sine',.035,440],hit:[150,.14,'sawtooth',.035,-75],win:[660,.22,'sine',.035,330],lose:[220,.24,'triangle',.03,-130]};
+    const p=presets[kind]||presets.tap;tone(...p);
+  }};
+})();
+</script>
+</body></html>
