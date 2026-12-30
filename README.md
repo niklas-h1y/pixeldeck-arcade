@@ -1,42 +1,21 @@
-# pixeldeck-arcade
-**a empty site that in the future will have multiple games**
-games:
-- [ ] Flappy Bird
-- [ ] 2028
-- [ ] Minesweeper
-- [ ] Ultimate Tic Tac toe (with a paper design)
-- [ ] Tic Tac toe
-- [ ] Captcha Game
-- [ ] Brick Breaker
-- [ ] Snake
-- [ ] Pong
-- [ ] Chrome Dino Runner
-- [ ] Tetris
-- [ ] Space Invaders
-- [ ] Asteroids
-- [ ] Connect Four
-- [ ] Memory Card Match
-- [ ] Simon Says
-- [ ] Hangman
-- [ ] Wordle
-- [ ] Sudoku
-- [ ] Sliding 15-Puzzle
-- [ ] Battleship
-- [ ] Rock Paper Scissors
-- [ ] Whac-A-Mole
-- [ ] Reaction Time Test
-- [ ] Typing Speed Test
-- [ ] Aim Trainer
-- [ ] Higher or Lower
-- [ ] Cookie Clicker (Idle Game)
-- [ ] Password Game
-- [ ] Pac-Man
+# PixelDeck Arcade
 
+A small collection of browser games. Pick something, take a break, and play.
 
-Extra tasks:
-- [X] add games
-- [X] Expand the game ideas
-- [X] Deploy to github pages
-- [ ] Make The code
-- [ ] Struggle with the code
-- [ ] Give up and come back in 2 months
+## Play
+The site is a static website and can be hosted with GitHub Pages.
+
+- **Flappy Bird** — playable
+- **Tic Tac Toe** — playable
+- Snake — coming soon
+- Minesweeper — coming soon
+- 2048 — coming soon
+- Pong — coming soon
+- Memory Match — coming soon
+- Brick Breaker — coming soon
+
+## Development
+No build step or dependencies are required. Open `index.html` in a browser, or enable GitHub Pages for the repository.
+
+## Ideas
+The library will grow over time with more arcade, puzzle, and classic games.
