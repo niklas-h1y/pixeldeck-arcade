@@ -1,42 +1,46 @@
 # PixelDeck Arcade
 
-A collection of 33 browser games. No downloads or build step required — open the site and play.
+A collection of 34 browser games. No downloads or build step required — open the site and play.
 
 ## Game library
 
-1. Flappy Bird
-2. 2048
-3. Minesweeper
-4. Ultimate Tic Tac Toe
-5. Tic Tac Toe
-6. Captcha Game
-7. Brick Breaker
-8. Snake
-9. Pong
-10. Chrome Dino Runner
-11. Tetris
-12. Space Invaders
-13. Asteroids
-14. Connect Four
-15. Memory Card Match
-16. Simon Says
-17. Hangman
-18. Wordle
-19. Sudoku
-20. Sliding 15-Puzzle
-21. Battleship
-22. Rock Paper Scissors
-23. Whac-A-Mole
-24. Reaction Time Test
-25. Typing Speed Test
-26. Aim Trainer
-27. Higher or Lower
-28. Cookie Clicker (Idle Game)
-29. Password Game
-30. Pac-Man
-31. Chess
-32. Checkers
-33. Reversi
+1. [X] Flappy Bird
+2. [X] 2048
+3. [X] Minesweeper
+4. [X] Ultimate Tic Tac Toe
+5. [X] Tic Tac Toe
+6. [X] Captcha Game
+7. [X] Brick Breaker
+8. [X] Snake
+9. [X] Pong
+10. [X] Chrome Dino Runner
+11. [X] Tetris
+12. [X] Space Invaders
+13. [X] Asteroids
+14. [X] Connect Four
+15. [X] Memory Card Match
+16. [X] Simon Says
+17. [X] Hangman
+18. [X] Wordle
+19. [X] Sudoku
+20. [X] Sliding 15-Puzzle
+21. [X] Battleship
+22. [X] Rock Paper Scissors
+23. [X] Whac-A-Mole
+24. [X] Reaction Time Test
+25. [X] Typing Speed Test
+26. [X] Aim Trainer
+27. [X] Higher or Lower
+28. [X] Cookie Clicker (Idle Game)
+29. [X] Password Game
+30. [X] Pac-Man
+31. [X] Chess
+32. [X] Checkers
+33. [X] Reversi
+34. [X] Lights Out
+
+## Planned games
+
 - [ ] Frogger
 - [ ] Breakout / Arkanoid
 - [ ] Missile Command
@@ -50,7 +54,6 @@ A collection of 33 browser games. No downloads or build step required — open t
 - [ ] Blackjack
 - [ ] Yatzy / Yahtzee
 - [ ] Mastermind (Codebreaker)
-- [ ] Lights Out
 - [ ] Nonogram (Picross)
 - [ ] Maze Generator & Escape
 - [ ] Stroop Color Test
@@ -82,7 +85,6 @@ A collection of 33 browser games. No downloads or build step required — open t
 - [ ] Pipe Mania (Water Flow Puzzle)
 - [ ] Boggle (Word Grid Finder)
 - [ ] Trivia Quiz
-
 
 ## Play
 
