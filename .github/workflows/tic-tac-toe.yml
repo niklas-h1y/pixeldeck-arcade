@@ -1,0 +1,13 @@
+name: Tic Tac Toe workflow
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'Games/Tic-tac-toe.html'
+      - 'data/games.json'
+  workflow_dispatch:
+jobs:
+  game:
+    uses: ./.github/workflows/_game-pipeline.yml
+    with:
+      game_file: 'Games/Tic-tac-toe.html'
