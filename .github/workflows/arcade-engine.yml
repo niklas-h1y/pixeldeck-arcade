@@ -1,0 +1,13 @@
+name: Arcade Engine workflow
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'Games/Arcade.html'
+      - 'data/games.json'
+  workflow_dispatch:
+jobs:
+  game:
+    uses: ./.github/workflows/_game-pipeline.yml
+    with:
+      game_file: 'Games/Arcade.html'
