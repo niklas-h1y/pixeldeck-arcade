@@ -12,4 +12,62 @@ function reveal(i){let c=cells[i];if(c.open||c.flag||ended)return;if(!started)se
 function flag(i){let c=cells[i];if(c.open||ended)return;c.flag=!c.flag;flags+=c.flag?1:-1;mineEl.textContent=pad(M-flags);render()}
 function render(){board.innerHTML='';cells.forEach((c,i)=>{let b=document.createElement('button');b.className='cell'+(c.open?' open':'')+(c.flag?' flag':'');b.type='button';b.setAttribute('aria-label',c.open?(c.mine?'Mine':c.count+' adjacent mines'):(c.flag?'Flagged':'Covered'));if(c.flag)b.textContent='⚑';else if(c.open&&c.mine)b.textContent='✹';else if(c.open&&c.count){b.textContent=c.count;b.classList.add('n'+c.count)}let hold,longPressed=false;b.addEventListener('click',()=>{if(longPressed){longPressed=false;return}reveal(i)});b.addEventListener('contextmenu',e=>{e.preventDefault();flag(i)});b.addEventListener('touchstart',()=>{longPressed=false;hold=setTimeout(()=>{longPressed=true;flag(i)},450)},{passive:true});b.addEventListener('touchend',()=>clearTimeout(hold));b.addEventListener('touchmove',()=>clearTimeout(hold),{passive:true});board.append(b)})}
 document.querySelector('#reset').onclick=reset;reset()})();
-</script></body></html>
+</script>
+<style>
+#pd-sound-toggle{position:fixed;right:14px;bottom:14px;z-index:9999;border:1px solid #777;background:#202020;color:#f2f0e8;border-radius:999px;padding:10px 13px;font:600 12px/1.2 system-ui,Arial;box-shadow:0 3px 12px #0005;cursor:pointer;min-height:40px}
+#pd-sound-toggle:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+</style>
+<script>
+(()=> {
+  const KEY='pixeldeck-sound-enabled';
+  let enabled=true;
+  try { enabled=localStorage.getItem(KEY)!=='off'; } catch(e) {}
+  let ctx=null, lastTone=0;
+  const toggle=document.createElement('button');
+  toggle.id='pd-sound-toggle';toggle.type='button';toggle.setAttribute('aria-pressed',String(enabled));
+  const paint=()=>{toggle.textContent=enabled?'♫ Sound on':'♫ Sound off';toggle.setAttribute('aria-pressed',String(enabled));toggle.setAttribute('aria-label',enabled?'Mute game sounds':'Enable game sounds');};
+  paint();document.body.appendChild(toggle);
+  function audio(){
+    const C=window.AudioContext||window.webkitAudioContext;
+    if(!C)return null;
+    if(!ctx)ctx=new C();
+    if(ctx.state==='suspended')ctx.resume().catch(()=>{});
+    return ctx;
+  }
+  function tone(freq=440,duration=.075,wave='sine',volume=.035,slide=0){
+    if(!enabled)return;
+    const c=audio();if(!c)return;
+    const now=c.currentTime,osc=c.createOscillator(),gain=c.createGain();
+    osc.type=wave;osc.frequency.setValueAtTime(freq,now);
+    if(slide)osc.frequency.exponentialRampToValueAtTime(Math.max(35,freq+slide),now+duration);
+    gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(volume,now+.008);
+    gain.gain.exponentialRampToValueAtTime(.0001,now+duration);
+    osc.connect(gain);gain.connect(c.destination);osc.start(now);osc.stop(now+duration+.015);
+  }
+  toggle.addEventListener('click',()=>{
+    enabled=!enabled;try{localStorage.setItem(KEY,enabled?'on':'off');}catch(e){}
+    paint();if(enabled)tone(660,.1,'sine',.04,220);
+  });
+  document.addEventListener('pointerdown',e=>{
+    if(e.target===toggle||toggle.contains(e.target))return;
+    const target=e.target.closest('button,a,[role="button"],canvas,input,select');
+    if(!target)return;
+    const now=performance.now();if(now-lastTone<45)return;lastTone=now;
+    if(target.tagName==='CANVAS')tone(520,.065,'triangle',.028,-100);
+    else if(target.matches('button,[role="button"]'))tone(390,.055,'square',.018,110);
+    else tone(560,.045,'sine',.018,80);
+  },{passive:true});
+  document.addEventListener('keydown',e=>{
+    if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||e.target.matches('input,textarea,select'))return;
+    if(!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' ','Enter','w','a','s','d','W','A','S','D'].includes(e.key))return;
+    const now=performance.now();if(now-lastTone<65)return;lastTone=now;
+    const f=({ArrowUp:660,ArrowDown:330,ArrowLeft:440,ArrowRight:550,' ':740,Enter:620,w:660,W:660,a:440,A:440,s:330,S:330,d:550,D:550})[e.key]||500;
+    tone(f,.045,'square',.012,-45);
+  },{passive:true});
+  window.PixelDeckAudio={play:(kind='tap')=>{
+    const presets={tap:[520,.06,'triangle',.025,-80],move:[360,.045,'square',.014,60],collect:[880,.12,'sine',.035,440],hit:[150,.14,'sawtooth',.035,-75],win:[660,.22,'sine',.035,330],lose:[220,.24,'triangle',.03,-130]};
+    const p=presets[kind]||presets.tap;tone(...p);
+  }};
+})();
+</script>
+</body></html>
