@@ -72,4 +72,10 @@ document.addEventListener('keydown',e=>{let m={ArrowUp:{x:0,y:-1},w:{x:0,y:-1},A
   }};
 })();
 </script>
-</body></html>
+<style>
+/* Keyboard and touch interaction polish */
+button:focus-visible,a:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+button{transition:filter .14s ease,transform .14s ease}
+button:active:not(:disabled){filter:brightness(1.08)}
+@media(prefers-reduced-motion:reduce){button{transition:none}}
+</style></body></html>
