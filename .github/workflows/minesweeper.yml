@@ -5,6 +5,8 @@ on:
     paths:
       - 'Games/Minesweeper.html'
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   game:
     uses: ./.github/workflows/_game-pipeline.yml
