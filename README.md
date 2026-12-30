@@ -90,12 +90,8 @@ A collection of 34 browser games. No downloads or build step required — open t
 
 Visit the GitHub Pages site: https://niklas-h1y.github.io/pixeldeck-arcade/
 
-## Development
+## Adding a game
 
-- [ ] publish page
-- [ ] make code
-- [ ] go struggle
-- [ ] struggle more
-- [ ] struggle too much
-- [ ] give up for 2 months
-- [ ] complete the hub
+1. Add its metadata to `data/games.json` (include its name, category, description, art style, and route).
+2. Add the game page or Arcade route, then add a small workflow under `.github/workflows/` that calls `_game-pipeline.yml`.
+3. The workflow validates the page and regenerates this README; the homepage reads the registry automatically.
