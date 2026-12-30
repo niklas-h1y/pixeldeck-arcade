@@ -105,4 +105,11 @@ $('restart').addEventListener('click',()=>{state=initial();selected=-1;legal=[];
 $('flip').addEventListener('click',()=>{flipped=!flipped;render()});
 render();
 })();
+</script>
+<style>
+#pd-sound-toggle{position:fixed;right:14px;bottom:14px;z-index:9999;border:1px solid #777;background:#202020;color:#f2f0e8;border-radius:999px;padding:10px 13px;font:600 12px/1.2 system-ui,Arial;box-shadow:0 3px 12px #0005;cursor:pointer;min-height:40px}
+#pd-sound-toggle:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+</style>
+<script>
+(()=>{const KEY='pixeldeck-sound-enabled';let enabled=true;try{enabled=localStorage.getItem(KEY)!=='off'}catch(e){}let ctx=null,last=0;const b=document.createElement('button');b.id='pd-sound-toggle';b.type='button';const paint=()=>{b.textContent=enabled?'♫ Sound on':'♫ Sound off';b.setAttribute('aria-pressed',String(enabled));b.setAttribute('aria-label',enabled?'Mute game sounds':'Enable game sounds')};paint();document.body.append(b);function tone(f=440,d=.07,w='sine',v=.025,slide=0){if(!enabled)return;const C=window.AudioContext||window.webkitAudioContext;if(!C)return;if(!ctx)ctx=new C();if(ctx.state==='suspended')ctx.resume().catch(()=>{});const t=ctx.currentTime,o=ctx.createOscillator(),g=ctx.createGain();o.type=w;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(35,f+slide),t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+d+.02)}b.addEventListener('click',()=>{enabled=!enabled;try{localStorage.setItem(KEY,enabled?'on':'off')}catch(e){}paint();if(enabled)tone(660,.1,'sine',.04,220)});document.addEventListener('pointerdown',e=>{if(e.target===b||b.contains(e.target))return;const t=e.target.closest('button');if(!t)return;const n=performance.now();if(n-last<45)return;last=n;tone(390,.05,'triangle',.018,100)},{passive:true})})();
 </script></body></html>
