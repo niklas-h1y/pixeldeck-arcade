@@ -1,79 +1,40 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Minesweeper — PixelDeck Arcade</title><style>*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#008080;color:#111;font:12px Tahoma,Arial,sans-serif;display:grid;place-items:center;padding:18px}.wrap{width:min(96vw,420px);background:#c0c0c0;padding:4px;border:2px solid;border-color:#fff #404040 #404040 #fff;box-shadow:2px 2px 0 #0005}.top{height:23px;background:#000080;color:white;font-weight:bold;display:flex;align-items:center;justify-content:space-between;padding:0 5px;margin-bottom:7px}.top a{color:#fff;text-decoration:none;font-weight:normal}.top span{letter-spacing:.2px}h1{font-size:12px;margin:0}.bar{display:flex;align-items:center;justify-content:space-between;padding:7px 8px;border:2px solid;border-color:#808080 #fff #fff #808080;margin-bottom:8px}.counter{background:#160000;color:#f00;font:bold 24px 'Courier New',monospace;letter-spacing:2px;padding:2px 4px;min-width:48px;text-align:center}.face{width:30px;height:30px;background:#c0c0c0;border:2px solid;border-color:#fff #404040 #404040 #fff;font-size:19px;cursor:pointer}.face{background:#c0c0c0;border:2px solid;border-color:#fff #404040 #404040 #fff;font-size:19px;cursor:pointer}.board{display:grid;grid-template-columns:repeat(9,1fr);gap:0;padding:3px;border:3px solid;border-color:#808080 #fff #fff #808080}.cell{aspect-ratio:1;border:2px solid;border-color:#fff #808080 #808080 #fff;background:#c0c0c0;color:#000;font:bold clamp(12px,4vw,18px) Arial;display:grid;place-items:center;cursor:pointer;padding:0;min-width:0}.cell.open{background:#c0c0c0;border:1px solid #808080;cursor:default}.cell.flag{color:#f00}.n1{color:#00f}.n2{color:#008000}.n3{color:#f00}.n4{color:#000080}.status{color:#333;min-height:18px;padding:8px 2px 2px}.hint{color:#555;font-size:10px;margin:5px 0 2px}.row{display:flex;justify-content:center;margin:8px 0}.face[aria-pressed=true]{background:#808080;color:#fff;border-color:#404040 #fff #fff #404040}
-/* Responsive + touch-friendly layout */
-html{min-width:320px;-webkit-text-size-adjust:100%;text-size-adjust:100%}body{padding:clamp(10px,3vw,24px);padding-bottom:max(14px,env(safe-area-inset-bottom))}button,a,input,select,textarea{touch-action:manipulation}button{min-height:40px}canvas{max-width:100%;height:auto;touch-action:none}img,svg{max-width:100%}@media(max-width:600px){body{min-height:100svh;padding:12px}.wrap,.shell,.container,.game-wrap{width:100%;max-width:100%}.wrap{padding:clamp(12px,4vw,22px)}.top{gap:10px;flex-wrap:wrap}.top h1,h1{font-size:clamp(21px,7vw,34px)}.scores{gap:5px}.board,.grid{max-width:100%}.cell{min-width:0}.panel{padding:12px;min-height:0}.canvas,.canvaswrap{width:100%;max-width:100%}.game,.game-card{min-width:0}.actions,.row,.field{gap:8px;flex-wrap:wrap}button,.btn,.action{min-height:44px}.kbd button{width:clamp(29px,8vw,38px);height:44px}.cards{grid-template-columns:repeat(4,minmax(0,1fr));width:100%}.captcha{width:min(100%,330px)}.pencil{right:4px;transform:rotate(9deg) scale(.8);transform-origin:top right}}
-@media(max-width:380px){.scores{width:100%;justify-content:flex-start}.title h1{font-size:26px}.board{gap:0}.cell{font-size:clamp(12px,4vw,16px);min-height:0}}
-</style></head><body><main class="wrap"><div class="top"><a href="../index.html">Back to games</a><h1>▣ Minesweeper</h1></div><div class="bar"><span class="counter" id="mines">010</span><button class="face" id="reset" aria-label="New game">🙂</button><span id="time">0 sec</span></div><div class="board" id="board" aria-label="Minesweeper board"></div><div class="status" id="status">Clear the board. Right-click (or long-press) to flag a mine.</div><div class="row"><button class="face" id="flagMode" type="button" aria-pressed="false">⚑ Flag mode: off</button></div><p class="hint">Tap to reveal · Turn on flag mode or long-press to mark a mine. First click is always safe.</p></main><script>
-(()=>{const N=9,M=10,board=document.querySelector('#board'),status=document.querySelector('#status'),face=document.querySelector('#reset'),timeEl=document.querySelector('#time'),mineEl=document.querySelector('#mines');let cells=[],ended=false,started=false,seconds=0,timer=null,flags=0,flagMode=false;
-function reset(){clearInterval(timer);cells=Array.from({length:N*N},()=>({mine:false,open:false,flag:false,count:0}));ended=false;started=false;seconds=0;flags=0;flagMode=false;document.querySelector('#flagMode').textContent='⚑ Flag mode: off';document.querySelector('#flagMode').setAttribute('aria-pressed','false');face.textContent='🙂';status.textContent='Clear the board. Right-click (or long-press) to flag a mine.';timeEl.textContent='0 sec';mineEl.textContent=pad(M);render()}
-function setup(safe){let placed=0;while(placed<M){let i=Math.floor(Math.random()*cells.length);if(i===safe||cells[i].mine)continue;cells[i].mine=true;placed++}cells.forEach((c,i)=>{let x=i%N,y=Math.floor(i/N);for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){let nx=x+dx,ny=y+dy;if(nx>=0&&nx<N&&ny>=0&&ny<N&&cells[ny*N+nx].mine)c.count++}});started=true;timer=setInterval(()=>{seconds++;timeEl.textContent=seconds+' sec'},1000)}
-function neighbors(i){let x=i%N,y=Math.floor(i/N),out=[];for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){let nx=x+dx,ny=y+dy;if((dx||dy)&&nx>=0&&nx<N&&ny>=0&&ny<N)out.push(ny*N+nx)}return out}
-function reveal(i){if(ended||cells[i].open||cells[i].flag)return;if(!started)setup(i);const queue=[i],seen=new Set();while(queue.length){const at=queue.pop();if(seen.has(at))continue;seen.add(at);const c=cells[at];if(c.open||c.flag)continue;c.open=true;if(c.mine){ended=true;clearInterval(timer);face.textContent='😵';status.textContent='Boom! You hit a mine. Start a new board to try again.';cells.forEach(v=>{if(v.mine)v.open=true});render();return}if(c.count===0)neighbors(at).forEach(n=>{if(!seen.has(n)&&!cells[n].open&&!cells[n].flag)queue.push(n)})}if(cells.every(v=>v.mine||v.open)){ended=true;clearInterval(timer);face.textContent='😎';status.textContent='You cleared the board in '+seconds+' seconds. Nice work!'}render()}
-function flag(i){let c=cells[i];if(c.open||ended)return;if(!c.flag&&flags>=M){status.textContent='All '+M+' flags are already in use. Remove a flag first.';return}c.flag=!c.flag;flags+=c.flag?1:-1;mineEl.textContent=pad(M-flags);render()}
-function render(){board.innerHTML='';cells.forEach((c,i)=>{let b=document.createElement('button');b.className='cell'+(c.open?' open':'')+(c.flag?' flag':'');b.type='button';b.setAttribute('aria-label',c.open?(c.mine?'Mine':c.count+' adjacent mines'):(c.flag?'Flagged':'Covered'));if(c.flag)b.textContent='⚑';else if(c.open&&c.mine)b.textContent='✹';else if(c.open&&c.count){b.textContent=c.count;b.classList.add('n'+c.count)}let hold,longPressed=false,moved=false;b.addEventListener('click',()=>{if(longPressed||moved){longPressed=false;moved=false;return}if(flagMode)flag(i);else reveal(i)});b.addEventListener('contextmenu',e=>{e.preventDefault();flag(i)});b.addEventListener('touchstart',()=>{longPressed=false;moved=false;hold=setTimeout(()=>{longPressed=true;flag(i)},450)},{passive:true});b.addEventListener('touchend',()=>clearTimeout(hold));b.addEventListener('touchmove',()=>{moved=true;clearTimeout(hold)},{passive:true});board.append(b)})}
-document.querySelector('#reset').onclick=reset;document.querySelector('#flagMode').onclick=()=>{flagMode=!flagMode;const b=document.querySelector('#flagMode');b.textContent='⚑ Flag mode: '+(flagMode?'on':'off');b.setAttribute('aria-pressed',String(flagMode));status.textContent=flagMode?'Flag mode: tap covered squares to mark or unmark mines.':'Reveal mode: tap covered squares to open them.'};reset()})();
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#d8d5ca"><title>Minesweeper — PixelDeck Arcade</title>
+<style>
+*{box-sizing:border-box}html{min-width:320px;-webkit-text-size-adjust:100%}body{margin:0;min-height:100svh;padding:clamp(12px,4vw,28px);display:grid;place-items:center;background:radial-gradient(ellipse at 50% 0,#e9e5d9,#c8c4b8 72%);color:#252821;font:14px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}.game{width:min(100%,440px);padding:clamp(16px,4vw,24px);background:#f5f2e9;border:1px solid #b9b5a9;border-radius:14px;box-shadow:0 18px 55px #34372d24,0 2px 5px #34372d12}.head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:5px}.back{color:#697264;text-decoration:none;font-size:12px;font-weight:650;letter-spacing:.04em}.back:hover{color:#252821}h1{font-size:clamp(25px,7vw,32px);line-height:1.1;letter-spacing:-1.2px;margin:12px 0 4px}.intro{margin:0 0 18px;color:#72766b;font-size:13px}.stats{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;padding:12px;border-radius:9px;background:#e6e3d9;border:1px solid #d2cfc4;margin-bottom:12px}.stat{text-align:center}.stat small{display:block;color:#777b70;font-size:10px;font-weight:700;letter-spacing:.09em;text-transform:uppercase}.stat strong{font:700 23px/1.2 ui-monospace,SFMono-Regular,Consolas,monospace;color:#343a31}.face{width:44px;height:40px;border:1px solid #c1bdaf;border-radius:8px;background:#f8f6ef;font-size:21px;cursor:pointer}.face:hover,.tool:hover{background:#fff}.board{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px;padding:8px;background:#d6d3c8;border:1px solid #c2beb2;border-radius:9px;user-select:none}.cell{appearance:none;min-width:0;min-height:0;aspect-ratio:1;padding:0;display:grid;place-items:center;border:1px solid #b9b6aa;border-radius:4px;background:linear-gradient(145deg,#fffdf7,#e9e6dc);box-shadow:0 1px 1px #0000000c;color:#26332a;font:800 clamp(12px,3.8vw,18px)/1 system-ui;cursor:pointer;touch-action:manipulation}.cell:hover:not(.open):not(:disabled){filter:brightness(1.035);border-color:#8f9886}.cell:active:not(:disabled){transform:scale(.96)}.cell.open{background:#e2dfd5;border-color:#cbc7bb;box-shadow:none;cursor:default}.cell.flag{color:#b24c42}.cell.mine{background:#e7c7bd}.n1{color:#356ca6}.n2{color:#4d8056}.n3{color:#bb5148}.n4{color:#62558c}.n5,.n6,.n7,.n8{color:#735f43}.tools{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}.tool{min-height:43px;padding:9px 12px;border:1px solid #c9c5b9;border-radius:8px;background:#eeece4;color:#343a31;font:650 13px system-ui;cursor:pointer;touch-action:manipulation}.tool.primary{background:#303c32;color:#f5f2e9;border-color:#303c32}.tool[aria-pressed=true]{background:#e7d8b5;border-color:#b9a477;color:#4b3b20}.status{min-height:38px;margin:12px 0 0;text-align:center;color:#5e665a;font-size:12px}.hint{margin:0;text-align:center;color:#888b80;font-size:11px}.tool:focus-visible,.cell:focus-visible,.face:focus-visible{outline:2px solid #63795d;outline-offset:2px}@media(max-width:370px){.board{gap:3px;padding:6px}.stats{padding:9px}.game{padding:14px}}@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head>
+<body><main class="game">
+<header class="head"><a class="back" href="../index.html">← ALL GAMES</a><span style="font-size:10px;color:#96998e;letter-spacing:.12em;font-weight:700">PIXELDECK · PUZZLE</span></header>
+<h1>Minesweeper</h1><p class="intro">Find all 10 mines without setting one off.</p>
+<section class="stats" aria-label="Game statistics"><div class="stat"><small>Mines left</small><strong id="mines">010</strong></div><button class="face" id="reset" type="button" aria-label="Start a new game" title="New game">🙂</button><div class="stat"><small>Time</small><strong id="time">000</strong></div></section>
+<div class="board" id="board" role="group" aria-label="Minesweeper board"></div>
+<div class="tools"><button class="tool primary" id="new" type="button">＋ New game</button><button class="tool" id="flagMode" type="button" aria-pressed="false">⚑ Flag mode: off</button></div>
+<p class="status" id="status" role="status" aria-live="polite">Tap any square to start. Your first square is always safe.</p>
+<p class="hint">Tap to reveal · Flag mode or right-click to mark a mine.</p>
+</main>
+<script>
+(()=>{'use strict';
+const SIZE=9,MINES=10,board=document.getElementById('board'),status=document.getElementById('status'),face=document.getElementById('reset'),timeEl=document.getElementById('time'),mineEl=document.getElementById('mines'),flagButton=document.getElementById('flagMode');
+let cells=[],started=false,ended=false,seconds=0,flags=0,flagMode=false,timer=null;
+const pad=n=>String(Math.max(0,n)).padStart(3,'0');
+function neighbours(i){const x=i%SIZE,y=Math.floor(i/SIZE),out=[];for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const xx=x+dx,yy=y+dy;if((dx||dy)&&xx>=0&&xx<SIZE&&yy>=0&&yy<SIZE)out.push(yy*SIZE+xx)}return out}
+function start(first){let pool=Array.from({length:SIZE*SIZE},(_,i)=>i).filter(i=>i!==first&&!neighbours(first).includes(i));for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}for(const i of pool.slice(0,MINES))cells[i].mine=true;cells.forEach((c,i)=>c.count=neighbours(i).filter(n=>cells[n].mine).length);started=true;timer=setInterval(()=>{seconds++;timeEl.textContent=pad(seconds)},1000)}
+function render(){board.replaceChildren();cells.forEach((c,i)=>{const b=document.createElement('button');b.type='button';b.className='cell'+(c.open?' open':'')+(c.flag?' flag':'')+(c.open&&c.mine?' mine':'');b.disabled=ended||c.open;b.setAttribute('aria-label',c.open?(c.mine?'Mine':c.count?c.count+' adjacent mines':'Empty'):(c.flag?'Flagged square':'Covered square'));if(c.flag)b.textContent='⚑';else if(c.open&&c.mine)b.textContent='✹';else if(c.open&&c.count){b.textContent=c.count;b.classList.add('n'+c.count)}b.addEventListener('click',()=>{if(flagMode)toggleFlag(i);else reveal(i)});b.addEventListener('contextmenu',e=>{e.preventDefault();toggleFlag(i)});board.append(b)});mineEl.textContent=pad(MINES-flags)}
+function finish(win){ended=true;clearInterval(timer);face.textContent=win?'😎':'😵';status.textContent=win?'Board cleared in '+seconds+' seconds. Excellent work!':'Boom! You found a mine. Start a new game to try again.';if(!win)cells.forEach(c=>{if(c.mine)c.open=true});render()}
+function reveal(i){if(ended||cells[i].open||cells[i].flag)return;if(!started)start(i);const stack=[i],seen=new Set();while(stack.length){const at=stack.pop();if(seen.has(at))continue;seen.add(at);const c=cells[at];if(c.open||c.flag)continue;c.open=true;if(c.mine){finish(false);return}if(c.count===0)neighbours(at).forEach(n=>{if(!seen.has(n)&&!cells[n].open&&!cells[n].flag)stack.push(n)})}if(cells.every(c=>c.mine||c.open)){finish(true);return}render();status.textContent='Good. Keep clearing the safe squares.'}
+function toggleFlag(i){if(ended||cells[i].open)return;const c=cells[i];if(!c.flag&&flags>=MINES){status.textContent='You have used all 10 flags. Remove one to place another.';return}c.flag=!c.flag;flags+=c.flag?1:-1;render()}
+function newGame(){clearInterval(timer);cells=Array.from({length:SIZE*SIZE},()=>({mine:false,open:false,flag:false,count:0}));started=false;ended=false;seconds=0;flags=0;flagMode=false;timeEl.textContent='000';face.textContent='🙂';flagButton.textContent='⚑ Flag mode: off';flagButton.setAttribute('aria-pressed','false');status.textContent='Tap any square to start. Your first square is always safe.';render()}
+document.getElementById('new').addEventListener('click',newGame);face.addEventListener('click',newGame);flagButton.addEventListener('click',()=>{flagMode=!flagMode;flagButton.setAttribute('aria-pressed',String(flagMode));flagButton.textContent='⚑ Flag mode: '+(flagMode?'on':'off');status.textContent=flagMode?'Flag mode on: tap squares to place or remove flags.':'Reveal mode on: tap squares to open them.'});newGame();
+})();
 </script>
 <style>
 #pd-sound-toggle{position:fixed;right:14px;bottom:14px;z-index:9999;border:1px solid #777;background:#202020;color:#f2f0e8;border-radius:999px;padding:10px 13px;font:600 12px/1.2 system-ui,Arial;box-shadow:0 3px 12px #0005;cursor:pointer;min-height:40px}
 #pd-sound-toggle:focus-visible{outline:2px solid currentColor;outline-offset:3px}
 </style>
 <script>
-(()=> {
-  const KEY='pixeldeck-sound-enabled';
-  let enabled=true;
-  try { enabled=localStorage.getItem(KEY)!=='off'; } catch(e) {}
-  let ctx=null, lastTone=0;
-  const toggle=document.createElement('button');
-  toggle.id='pd-sound-toggle';toggle.type='button';toggle.setAttribute('aria-pressed',String(enabled));
-  const paint=()=>{toggle.textContent=enabled?'♫ Sound on':'♫ Sound off';toggle.setAttribute('aria-pressed',String(enabled));toggle.setAttribute('aria-label',enabled?'Mute game sounds':'Enable game sounds');};
-  paint();document.body.appendChild(toggle);
-  function audio(){
-    const C=window.AudioContext||window.webkitAudioContext;
-    if(!C)return null;
-    if(!ctx)ctx=new C();
-    if(ctx.state==='suspended')ctx.resume().catch(()=>{});
-    return ctx;
-  }
-  function tone(freq=440,duration=.075,wave='sine',volume=.035,slide=0){
-    if(!enabled)return;
-    const c=audio();if(!c)return;
-    const now=c.currentTime,osc=c.createOscillator(),gain=c.createGain();
-    osc.type=wave;osc.frequency.setValueAtTime(freq,now);
-    if(slide)osc.frequency.exponentialRampToValueAtTime(Math.max(35,freq+slide),now+duration);
-    gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(volume,now+.008);
-    gain.gain.exponentialRampToValueAtTime(.0001,now+duration);
-    osc.connect(gain);gain.connect(c.destination);osc.start(now);osc.stop(now+duration+.015);
-  }
-  toggle.addEventListener('click',()=>{
-    enabled=!enabled;try{localStorage.setItem(KEY,enabled?'on':'off');}catch(e){}
-    paint();if(enabled)tone(660,.1,'sine',.04,220);
-  });
-  document.addEventListener('pointerdown',e=>{
-    if(e.target===toggle||toggle.contains(e.target))return;
-    const target=e.target.closest('button,a,[role="button"],canvas,input,select');
-    if(!target)return;
-    const now=performance.now();if(now-lastTone<45)return;lastTone=now;
-    if(target.tagName==='CANVAS')tone(520,.065,'triangle',.028,-100);
-    else if(target.matches('button,[role="button"]'))tone(390,.055,'square',.018,110);
-    else tone(560,.045,'sine',.018,80);
-  },{passive:true});
-  document.addEventListener('keydown',e=>{
-    if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||e.target.matches('input,textarea,select'))return;
-    if(!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' ','Enter','w','a','s','d','W','A','S','D'].includes(e.key))return;
-    const now=performance.now();if(now-lastTone<65)return;lastTone=now;
-    const f=({ArrowUp:660,ArrowDown:330,ArrowLeft:440,ArrowRight:550,' ':740,Enter:620,w:660,W:660,a:440,A:440,s:330,S:330,d:550,D:550})[e.key]||500;
-    tone(f,.045,'square',.012,-45);
-  },{passive:true});
-  window.PixelDeckAudio={play:(kind='tap')=>{
-    const presets={tap:[520,.06,'triangle',.025,-80],move:[360,.045,'square',.014,60],collect:[880,.12,'sine',.035,440],hit:[150,.14,'sawtooth',.035,-75],win:[660,.22,'sine',.035,330],lose:[220,.24,'triangle',.03,-130]};
-    const p=presets[kind]||presets.tap;tone(...p);
-  }};
-})();
+(()=>{const KEY='pixeldeck-sound-enabled';let enabled=true;try{enabled=localStorage.getItem(KEY)!=='off'}catch(e){}let ctx=null,last=0;const btn=document.createElement('button');btn.id='pd-sound-toggle';btn.type='button';const paint=()=>{btn.textContent=enabled?'♫ Sound on':'♫ Sound off';btn.setAttribute('aria-label',enabled?'Mute game sounds':'Enable game sounds');btn.setAttribute('aria-pressed',String(enabled))};paint();document.body.append(btn);function tone(f=440){if(!enabled)return;const C=window.AudioContext||window.webkitAudioContext;if(!C)return;if(!ctx)ctx=new C();if(ctx.state==='suspended')ctx.resume().catch(()=>{});const o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime;o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.02,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+.07);o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+.08)}btn.addEventListener('click',()=>{enabled=!enabled;try{localStorage.setItem(KEY,enabled?'on':'off')}catch(e){}paint();if(enabled)tone(660)});document.addEventListener('pointerdown',e=>{if(e.target===btn||btn.contains(e.target))return;if(e.target.closest('button')){const t=performance.now();if(t-last>70){last=t;tone(420)}}},{passive:true})})();
 </script>
-<style>
-/* Keyboard and touch interaction polish */
-button:focus-visible,a:focus-visible{outline:2px solid currentColor;outline-offset:3px}
-button{transition:filter .14s ease,transform .14s ease}
-button:active:not(:disabled){filter:brightness(1.08)}
-@media(prefers-reduced-motion:reduce){button{transition:none}}
-</style></body></html>
+</body></html>
